@@ -1,0 +1,692 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Kalkulator Scientific{% endblock %}
+
+{% block content %}
+<style>
+    /* Layout Utama Dashboard */
+    .dashboard-wrapper {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    /* 1. MODERN SIDEBAR THEME (Slate & Indigo) */
+    .sidebar {
+        width: 280px;
+        flex-shrink: 0; /* Jaminan utama agar sidebar tidak mengecil/mengkerut */
+        position: relative; /* Menjadi jangkar penahan tombol toggle */
+        background-color: #0f172a; /* Slate 900 */
+        color: #f1f5f9;
+        padding: 30px 20px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        z-index: 10;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar.collapsed {
+        margin-left: -280px; /* Sembunyikan sidebar halus keluar layar */
+    }
+
+    .sidebar-brand {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #1e293b;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        margin-top: 25px;
+    }
+
+    .sidebar-menu li {
+        padding: 14px 16px;
+        margin-bottom: 8px;
+        background: transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+        font-size: 14px;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        white-space: nowrap; /* Mencegah teks menu turun ke bawah (wrap) */
+    }
+
+    .sidebar-menu li:hover {
+        background: #1e293b;
+        color: #fff;
+    }
+
+    .sidebar-menu li.active {
+        background: #4f46e5; /* Indigo 600 */
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Bagian Bawah Sidebar */
+    .sidebar-footer {
+        border-top: 1px solid #1e293b;
+        padding-top: 20px;
+    }
+
+    .user-info-card {
+        background: #1e293b;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        font-size: 13px;
+    }
+
+    .user-info-card p {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    .user-info-card b {
+        color: #f8fafc;
+        font-size: 14px;
+    }
+
+    .btn-logout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px;
+        background: #ef4444;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-logout:hover {
+        background: #dc2626;
+    }
+
+    /* Tombol Bergerak Mengikuti Sidebar */
+    .toggle-btn {
+        background: #0f172a;
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 0 8px 8px 0;
+        position: absolute;
+        right: -40px; /* Menempel presisi di luar border kanan sidebar */
+        top: 20px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 11;
+        box-shadow: 4px 2px 10px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* 2. AREA KONTEN UTAMA */
+    .main-content {
+        flex: 1;
+        padding: 40px;
+        padding-left: 65px; /* Memberikan ruang aman agar tidak tertutup tombol toggle */
+        transition: all 0.3s ease;
+        background-color: #f8fafc;
+    }
+
+    .tab-content {
+        display: none;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 16px;
+        box-shadow: 0px 10px 25px rgba(15, 23, 42, 0.03);
+        max-width: 1000px;
+        margin: 0 auto;
+        border: 1px solid #e2e8f0;
+    }
+
+    .tab-content.active {
+        display: block;
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 3. STYLING KALKULATOR SCIENTIFIC */
+    .calc-container {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 30px;
+    }
+
+    @media (max-width: 850px) {
+        .calc-container { grid-template-columns: 1fr; }
+    }
+
+    .calculator {
+        background: #0f172a;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    #calcScreen {
+        width: 100%;
+        height: 70px;
+        background: #1e293b;
+        border: 2px solid #334155;
+        border-radius: 10px;
+        color: #fff;
+        text-align: right;
+        padding: 15px 20px;
+        font-size: 26px;
+        font-weight: 600;
+        margin-bottom: 25px;
+        outline: none;
+        letter-spacing: 1px;
+    }
+
+    .calc-buttons {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+    }
+
+    .calc-btn {
+        padding: 16px 10px;
+        background: #334155;
+        color: #f1f5f9;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .calc-btn:hover { background: #475569; transform: scale(1.03); }
+    .calc-btn.operator { background: #4f46e5; color: white; }
+    .calc-btn.operator:hover { background: #4338ca; }
+    .calc-btn.clear { background: #ef4444; color: white; }
+    .calc-btn.clear:hover { background: #dc2626; }
+
+    /* Panel Riwayat Perhitungan */
+    .history-panel {
+        background: #f1f5f9;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .history-list {
+        list-style: none;
+        max-height: 380px;
+        overflow-y: auto;
+        margin-top: 15px;
+    }
+
+    .history-item {
+        padding: 10px 12px;
+        background: white;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        border-left: 4px solid #4f46e5;
+        transition: all 0.2s;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .history-item:hover { background: #f8fafc; transform: translateX(2px); }
+
+    /* 4. FORM PROFIL */
+    .profile-card {
+        max-width: 450px;
+    }
+
+    .input-group {
+        margin-bottom: 20px;
+    }
+
+    .input-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .input-field {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .btn-save {
+        padding: 12px 24px;
+        background-color: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-save:hover { background-color: #4338ca; }
+
+    /* 5. DANGER ZONE BOX (Hapus Akun) */
+    .danger-zone-container {
+        margin-top: 45px;
+        padding: 25px;
+        border: 1px dashed #fca5a5;
+        background-color: #fef2f2;
+        border-radius: 12px;
+        max-width: 450px;
+    }
+
+    .danger-zone-title {
+        color: #991b1b;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .danger-zone-desc {
+        color: #7f1d1d;
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+
+    .confirmation-text-box {
+        background: #fee2e2;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-family: monospace;
+        font-weight: bold;
+        color: #b91c1c;
+        display: inline-block;
+        margin-bottom: 12px;
+        user-select: all; /* Memudahkan user melakukan klik/block teks */
+    }
+
+    .btn-delete-account {
+        width: 100%;
+        padding: 12px;
+        background-color: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.15);
+    }
+
+    .btn-delete-account:hover {
+        background-color: #dc2626;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="sidebar" id="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                Dashboard Kalkulator Scientific
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" onclick="switchTab('kalkulator')">🧮 Kalkulator Scientific</li>
+                <li class="menu-item" onclick="switchTab('profil')">👤 Pengaturan Profil</li>
+            </ul>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="user-info-card">
+                <p>Kamu masuk sebagai:</p>
+                <b id="sideUser">{{ username }}</b>
+            </div>
+            <a href="/logout" class="btn-logout">
+                <span>🚪</span> Keluar Sesi
+            </a>
+        </div>
+
+        <button class="toggle-btn" id="toggleSidebar" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <div class="main-content">
+        <div id="tab-kalkulator" class="tab-content active">
+            <h2 style="margin-bottom: 25px; font-weight: 700; color: #0f172a;">Kalkulator Scientific</h2>
+            <div class="calc-container">
+                <div class="calculator">
+                    <input type="text" id="calcScreen" placeholder="0" autocomplete="off">
+                    
+                    <div class="calc-buttons">
+                        <button class="calc-btn clear" onclick="clearScreen()">C</button>
+                        <button class="calc-btn" onclick="press('(', '(')">(</button>
+                        <button class="calc-btn" onclick="press(')', ')')">)</button>
+                        <button class="calc-btn" onclick="backspace()">Del</button>
+                        <button class="calc-btn operator" onclick="press('/', '÷')">÷</button>
+
+                        <button class="calc-btn" onclick="press('Math.sin(', 'sin(')">sin</button>
+                        <button class="calc-btn" onclick="press('7', '7')">7</button>
+                        <button class="calc-btn" onclick="press('8', '8')">8</button>
+                        <button class="calc-btn" onclick="press('9', '9')">9</button>
+                        <button class="calc-btn operator" onclick="press('*', '×')">×</button>
+
+                        <button class="calc-btn" onclick="press('Math.cos(', 'cos(')">cos</button>
+                        <button class="calc-btn" onclick="press('4', '4')">4</button>
+                        <button class="calc-btn" onclick="press('5', '5')">5</button>
+                        <button class="calc-btn" onclick="press('6', '6')">6</button>
+                        <button class="calc-btn operator" onclick="press('-', '-')">-</button>
+
+                        <button class="calc-btn" onclick="press('Math.tan(', 'tan(')">tan</button>
+                        <button class="calc-btn" onclick="press('1', '1')">1</button>
+                        <button class="calc-btn" onclick="press('2', '2')">2</button>
+                        <button class="calc-btn" onclick="press('3', '3')">3</button>
+                        <button class="calc-btn operator" onclick="press('+', '+')">+</button>
+
+                        <button class="calc-btn" onclick="press('Math.log10(', 'log(')">log</button>
+                        <button class="calc-btn" onclick="press('Math.log(', 'ln(')">ln</button>
+                        <button class="calc-btn" onclick="press('0', '0')">0</button>
+                        <button class="calc-btn" onclick="press('.', '.')">.</button>
+                        <button class="calc-btn operator" onclick="press('**', '^')">x^y</button>
+
+                        <button class="calc-btn" onclick="press('Math.sqrt(', '√(')">√</button>
+                        <button class="calc-btn" onclick="pressFactorial()">x!</button>
+                        <button class="calc-btn" onclick="press('Math.PI', 'π')">π</button>
+                        <button class="calc-btn" onclick="press('Math.E', 'e')">e</button>
+                        <button class="calc-btn operator" onclick="press('/100', '%')">%</button>
+
+                        <button class="calc-btn operator" style="grid-column: span 5; background: #10b981;" onclick="calculate()">=</button>
+                    </div>
+                </div>
+
+                <div class="history-panel">
+                    <h4 style="font-weight: 600; font-size: 14px; color: #334155;">Riwayat Perhitungan</h4>
+                    <ul class="history-list" id="historyList">
+                        <p id="emptyHistory" style="font-size: 12px; color: #64748b; text-align: center; margin-top: 20px;">Belum ada riwayat.</p>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-profil" class="tab-content">
+            <h2 style="margin-bottom: 25px; font-weight: 700; color: #0f172a;">Pengaturan Profil</h2>
+            <div class="profile-card">
+                <form id="profileForm">
+                    <div class="input-group">
+                        <label class="input-label">Alamat Email (Permanen)</label>
+                        <input type="text" id="currentUserEmail" class="input-field" value="{{ email }}" disabled style="background: #f1f5f9; color: #64748b; cursor: not-allowed;">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Username Pengguna</label>
+                        <input type="text" id="profileUsername" class="input-field" value="{{ username }}" required placeholder="Masukkan username baru">
+                    </div>
+                    <button type="submit" class="btn-save">Simpan Perubahan</button>
+                </form>
+                <p id="profileMsg" style="margin-top: 15px; font-size: 13px; font-weight: 500;"></p>
+
+                <div class="danger-zone-container">
+                    <div class="danger-zone-title">
+                        ⚠️ Zona Bahaya: Hapus Akun Permanen
+                    </div>
+                    <div class="danger-zone-desc">
+                        Tindakan ini tidak bisa dibatalkan. Seluruh data kalkulasi, profil, dan hak akses Anda akan dihapus selamanya dari basis data.
+                    </div>
+                    <label class="input-label" style="color: #991b1b;">Salin/Ketik Kalimat Konfirmasi di bawah ini:</label>
+                    <div class="confirmation-text-box" id="matchPattern">saya dengan ini akan menghapus {{ email }} secara permanen</div>
+                    
+                    <div class="input-group" style="margin-bottom: 12px;">
+                        <input type="text" id="deleteConfirmInput" class="input-field" placeholder="Ketik kalimat konfirmasi dengan tepat" style="border-color: #fca5a5;" autocomplete="off">
+                    </div>
+                    <button type="button" class="btn-delete-account" onclick="handleDeleteAccount()">Hapus Akun Saya Sekarang</button>
+                    <p id="deleteMsg" style="margin-top: 10px; font-size: 13px; font-weight: 500;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 1. SLIDING SIDEBAR ---
+    /* ... (Tetap Sama) ... */
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+
+    // --- 2. SWITCH TABS ---
+    /* ... (Tetap Sama) ... */
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        if(event) event.currentTarget.classList.add('active');
+    }
+
+    // --- 3. UPDATE USERNAME (DENGAN VALIDASI SPASI) ---
+    /* ... (Tetap Sama) ... */
+    document.getElementById('profileForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const usernameInput = document.getElementById('profileUsername').value;
+        const msgElement = document.getElementById('profileMsg');
+        
+        if (usernameInput.trim() === "") {
+            msgElement.style.color = "#ef4444";
+            msgElement.innerText = "Username tidak boleh kosong atau hanya berisi spasi!";
+            return;
+        }
+
+        msgElement.style.color = "#4f46e5";
+        msgElement.innerText = "Sedang menyimpan perubahan...";
+
+        try {
+            const response = await fetch('/api/update-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: usernameInput })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                msgElement.style.color = "#10b981";
+                msgElement.innerText = data.message || "Profil berhasil diperbarui!";
+                document.getElementById('sideUser').innerText = usernameInput.trim();
+            } else {
+                msgElement.style.color = "#ef4444";
+                msgElement.innerText = data.message || "Gagal memperbarui profil.";
+            }
+        } catch (error) {
+            msgElement.style.color = "#ef4444";
+            msgElement.innerText = "Terjadi masalah koneksi ke server database.";
+        }
+    });
+
+    // --- 3.5. API CALL: DELETE ACCOUNT FLOW ---
+    /* ... (Tetap Sama) ... */
+    async function handleDeleteAccount() {
+        const confirmInput = document.getElementById('deleteConfirmInput').value;
+        const emailUser = document.getElementById('currentUserEmail').value;
+        const deleteMsg = document.getElementById('deleteMsg');
+        const expectedPhrase = `saya dengan ini akan menghapus ${emailUser} secara permanen`;
+
+        if (confirmInput !== expectedPhrase) {
+            deleteMsg.style.color = "#ef4444";
+            deleteMsg.innerText = "teks konfirmasi salah! Pastikan sama persis termasuk spasi and email.";
+            return;
+        }
+
+        const secondCheck = confirm("PENTING: Apakah Anda 100% yakin? Semua data anda akan hilang secara permanen untuk selamanya.");
+        if (!secondCheck) return;
+
+        deleteMsg.style.color = "#4f46e5";
+        deleteMsg.innerText = "Menghapus akun Anda dari server...";
+
+        try {
+            const response = await fetch('/api/delete-account', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ confirmation: confirmInput })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert("Akun Anda telah berhasil dihapus. Mengalihkan ke halaman sign up kembali.");
+                window.location.href = '/signup';
+            } else {
+                deleteMsg.style.color = "#ef4444";
+                deleteMsg.innerText = data.message || "Proses penghapusan akun ditolak server.";
+            }
+        } catch (error) {
+            deleteMsg.style.color = "#ef4444";
+            deleteMsg.innerText = "Gagal menghubungi server.";
+        }
+    }
+
+    // --- 4. ENGINE LOGIKA FAKTORIAL ---
+    function fact(n) {
+        if (n < 0) return NaN;
+        if (n === 0 || n === 1) return 1;
+        if (!Number.isInteger(n)) n = Math.floor(n);
+        let result = 1;
+        for (let i = 2; i <= n; i++) { result *= i; }
+        return result;
+    }
+
+    // --- 5. LOGIKA KALKULATOR SCIENTIFIC & INTERSEPSI KEYBOARD ---
+    const screen = document.getElementById('calcScreen');
+    let displayValue = ""; 
+    let calcValue = "";    
+
+    function press(val, displayLabel) {
+        displayValue += (displayLabel || val);
+        calcValue += val;
+        screen.value = displayValue;
+        screen.focus();
+    }
+
+    // PERBAIKAN BARU: Fungsi khusus untuk menangani penekanan tombol Faktorial x!
+    function pressFactorial() {
+        // Hanya tambahkan ! jika layar tidak kosong demi validitas rumus
+        if (displayValue !== "") {
+            displayValue += "!";
+            calcValue += "!";
+            screen.value = displayValue;
+            screen.focus();
+        }
+    }
+
+    function clearScreen() {
+        displayValue = "";
+        calcValue = "";
+        screen.value = "";
+    }
+
+    function backspace() {
+        displayValue = displayValue.slice(0, -1);
+        calcValue = calcValue.slice(0, -1);
+        screen.value = displayValue;
+    }
+
+    function calculate() {
+        if (!calcValue) return;
+        try {
+            // PERBAIKAN BARU: Ubah string format "angka!" menjadi "fact(angka)" tepat sebelum dieksekusi eval()
+            // Regex ini mencari semua pola angka yang diakhiri tanda seru (!)
+            let parsedValue = calcValue.replace(/(\d+)!/g, "fact($1)");
+
+            let result = eval(parsedValue);
+            addHistory(displayValue, result);
+            screen.value = result;
+            displayValue = result.toString();
+            calcValue = result.toString();
+        } catch (error) {
+            screen.value = "Error";
+            setTimeout(clearScreen, 1500);
+        }
+    }
+
+    screen.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { 
+            e.preventDefault(); 
+            calculate(); 
+        }
+        else if (e.key === 'Escape') { 
+            e.preventDefault(); 
+            clearScreen(); 
+        }
+        else if (e.key === 'Backspace') {
+            e.preventDefault();
+            backspace();
+        }
+        else if (/[0-9.]/.test(e.key)) {
+            e.preventDefault();
+            press(e.key, e.key);
+        }
+        else if (e.key === '+') { e.preventDefault(); press('+', '+'); }
+        else if (e.key === '-') { e.preventDefault(); press('-', '-'); }
+        else if (e.key === '*') { e.preventDefault(); press('*', '×'); }
+        else if (e.key === '/') { e.preventDefault(); press('/', '÷'); }
+        else if (e.key === '(') { e.preventDefault(); press('(', '('); }
+        else if (e.key === ')') { e.preventDefault(); press(')', ')'); }
+        else if (e.key === '^') { e.preventDefault(); press('**', '^'); }
+        // PERBAIKAN BARU: Izinkan intercept pengetikan karakter '!' lewat keyboard fisik Anda
+        else if (e.key === '!') { e.preventDefault(); pressFactorial(); }
+        else {
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+            }
+        }
+    });
+
+    function addHistory(expr, res) {
+        const historyList = document.getElementById('historyList');
+        const empty = document.getElementById('emptyHistory');
+        if (empty) empty.remove();
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        li.innerText = `${expr} = ${res}`;
+        li.onclick = () => { 
+            screen.value = expr; 
+            displayValue = expr; 
+            calcValue = expr; 
+        };
+        historyList.insertBefore(li, historyList.firstChild);
+    }
+</script>
+{% endblock %}

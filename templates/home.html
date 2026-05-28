@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+{% block title %}Dashboard & Kalkulator{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    * {
+        font-family: 'Poppins', sans-serif;
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background-color: #f4f6f9;
+        overflow-x: hidden; /* Mencegah scroll nganggu saat sidebar ditutup */
+    }
+
+    /* --- SIDEBAR CSS --- */
+    .sidebar {
+        position: fixed;
+        left: -260px; /* Sembunyikan sidebar di luar layar defaultnya */
+        top: 0;
+        width: 260px;
+        height: 100vh;
+        background: #ffffff;
+        box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+        transition: 0.4s ease;
+        z-index: 1000;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar.active {
+        left: 0; /* Munculkan sidebar */
+    }
+
+    .sidebar h3 {
+        color: #333;
+        margin-bottom: 30px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .sidebar a {
+        text-decoration: none;
+        color: #555;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        transition: 0.3s;
+        font-weight: 500;
+    }
+
+    .sidebar a:hover {
+        background: #f4f6f9;
+        color: #333;
+    }
+
+    .sidebar .logout-btn {
+        margin-top: auto;
+        color: #e74c3c;
+    }
+
+    .sidebar .logout-btn:hover {
+        background: #fdf2f2;
+    }
+
+    /* Tombol Toggle Sidebar */
+    .toggle-btn {
+        position: fixed;
+        left: 20px;
+        top: 20px;
+        background: #333;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        z-index: 1001;
+        font-size: 18px;
+        transition: 0.4s ease;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .toggle-btn.shifted {
+        left: 280px; /* Geser tombol ngikutin sidebar */
+    }
+
+    /* --- MAIN CONTENT CSS --- */
+    .main-content {
+        padding: 80px 40px 40px 40px;
+        transition: 0.4s ease;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        justify-content: center;
+    }
+
+    .main-content.shifted {
+        margin-left: 260px; /* Geser konten jika sidebar terbuka */
+    }
+
+    .card {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    /* --- PROFILE SECTION CSS --- */
+    .profile-card {
+        flex: 1;
+        min-width: 300px;
+        max-width: 400px;
+    }
+
+    .profile-card h3 {
+        margin-top: 0;
+        color: #333;
+    }
+
+    .profile-info p {
+        font-size: 14px;
+        color: #666;
+        margin: 5px 0 15px 0;
+    }
+
+    .input-field {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        margin-bottom: 15px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .input-field:focus { border-color: #555; }
+
+    .btn-submit {
+        background-color: #333;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        width: 100%;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+    .btn-submit:hover { background-color: #555; }
+
+    /* --- CALCULATOR & HISTORY CSS --- */
+    .calc-container-wrapper {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .calculator-card {
+        background: #ecf0f3; /* Mengikuti tema neumorphism mu sebelumnya */
+        border-radius: 12px;
+        box-shadow: 13px 13px 20px #cbced1, -13px -13px 20px #ffffff;
+        padding: 20px;
+        width: 340px;
+    }
+
+    .display #screen {
+        width: 100%;
+        height: 60px;
+        font-size: 30px;
+        outline: none;
+        border: none;
+        text-align: right;
+        padding: 0 15px;
+        margin-bottom: 15px;
+        background: #ecf0f3;
+        border-radius: 8px;
+        box-shadow: inset 8px 8px 8px #cbced1, inset -8px -8px 8px #ffffff;
+        color: #333;
+        font-family: monospace;
+    }
+
+    .btns { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; justify-content: space-between; gap: 8px; }
+    
+    .row button {
+        flex: 1;
+        height: 40px;
+        font-size: 16px;
+        font-weight: 500;
+        border: none;
+        outline: none;
+        border-radius: 6px;
+        background: #ecf0f3;
+        color: #333;
+        cursor: pointer;
+        box-shadow: 5px 5px 8px #d1d9e6, -5px -5px 8px #ffffff;
+        transition: 0.1s;
+    }
+
+    .row button:active {
+        box-shadow: inset 5px 5px 8px #d1d9e6, inset -5px -5px 8px #ffffff;
+    }
+
+    /* Warna khusus tombol kalkulator */
+    #eval { background: #3498db; color: #fff; box-shadow: none; }
+    #eval:active { background: #2980b9; }
+    #ac { background: #2ecc71; color: #fff; box-shadow: none; }
+    #ce { background: #e74c3c; color: #fff; box-shadow: none; }
+
+    /* History Box */
+    .history-card {
+        width: 250px;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .history-card h3 { margin-top: 0; font-size: 16px; color: #333;}
+    .history-list { list-style: none; padding: 0; margin: 0; }
+    .history-list li {
+        background: #f9f9f9;
+        padding: 10px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        border: 1px solid #eee;
+        transition: 0.2s;
+        text-align: right;
+        font-family: monospace;
+    }
+    .history-list li:hover {
+        background: #e9ecef;
+        border-color: #ccc;
+    }
+
+</style>
+
+<button class="toggle-btn" id="sidebarToggle">☰ Menu</button>
+
+<div class="sidebar" id="sidebar">
+    <h3>Dashboard</h3>
+    <a href="#profile">👤 Profil Saya</a>
+    <a href="#calculator">🧮 Kalkulator</a>
+    <a href="{{ url_for('auth.logout') }}" class="logout-btn">🚪 Keluar</a>
+</div>
+
+<div class="main-content" id="mainContent">
+
+    <div class="card profile-card" id="profile">
+        <h3>Profil Anda</h3>
+        <div class="profile-info">
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Nama Saat Ini:</strong> <span id="displayName">{{ user.fullname }}</span></p>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+        
+        <form id="updateProfileForm">
+            <label style="font-size: 13px; color: #555;">Ganti Nama / Username:</label>
+            <input type="text" id="newUsername" class="input-field" placeholder="Masukkan nama baru" required>
+            <button type="submit" class="btn-submit">Simpan Perubahan</button>
+            <p id="profileMsg" style="font-size: 12px; margin-top: 10px;"></p>
+        </form>
+    </div>
+
+    <div class="calc-container-wrapper" id="calculator">
+        
+        <div class="calculator-card">
+            <div class="display">
+                <input id="screen" type="text" placeholder="0" readonly>
+            </div>
+            <div class="btns">
+                <div class="row">
+                    <button id="ce" onclick="backspc()">⌫</button>
+                    <button onclick="fact()">x!</button>
+                    <button class="btn">(</button>
+                    <button class="btn">)</button>
+                    <button class="btn">%</button>
+                    <button id="ac" onclick="clearScreen()">AC</button>
+                </div>
+                <div class="row">
+                    <button onclick="calcSin()">sin</button>
+                    <button onclick="pi()">π</button>
+                    <button class="btn">7</button>
+                    <button class="btn">8</button>
+                    <button class="btn">9</button>
+                    <button class="btn">÷</button>
+                </div>
+                <div class="row">
+                    <button onclick="calcCos()">cos</button>
+                    <button onclick="calcLog()">log</button>
+                    <button class="btn">4</button>
+                    <button class="btn">5</button>
+                    <button class="btn">6</button>
+                    <button class="btn">×</button>
+                </div>
+                <div class="row">
+                    <button onclick="calcTan()">tan</button>
+                    <button onclick="calcSqrt()">√</button>
+                    <button class="btn">1</button>
+                    <button class="btn">2</button>
+                    <button class="btn">3</button>
+                    <button class="btn">-</button>
+                </div>
+                <div class="row">
+                    <button onclick="e()">e</button>
+                    <button onclick="pow()">xⁿ</button>
+                    <button class="btn">0</button>
+                    <button class="btn">.</button>
+                    <button id="eval" onclick="calculateResult()">=</button>
+                    <button class="btn">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card history-card">
+            <h3>Riwayat (History)</h3>
+            <p style="font-size: 11px; color: #888; margin-top: -10px;">Klik angka untuk memanggil kembali</p>
+            <ul class="history-list" id="historyList">
+                </ul>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // --- 1. LOGIKA SIDEBAR TOGGLE ---
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    const toggleBtn = document.getElementById('sidebarToggle');
+
+    toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        mainContent.classList.toggle('shifted');
+        toggleBtn.classList.toggle('shifted');
+    });
+
+    // --- 2. LOGIKA UPDATE PROFIL ---
+    document.getElementById('updateProfileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newName = document.getElementById('newUsername').value;
+        const msg = document.getElementById('profileMsg');
+        
+        // (Opsional) Jika kamu punya route API Flask untuk update nama, panggil di sini
+        // Untuk visual sementara:
+        document.getElementById('displayName').innerText = newName;
+        msg.innerText = "Nama berhasil diubah!";
+        msg.style.color = "green";
+        document.getElementById('newUsername').value = "";
+    });
+
+    // --- 3. LOGIKA KALKULATOR & HISTORY ---
+    const screen = document.querySelector('#screen');
+    const btn = document.querySelectorAll('.btn');
+    const historyList = document.getElementById('historyList');
+
+    // Input dari klik tombol mouse
+    for (let item of btn) {
+        item.addEventListener('click', (e) => {
+            let btntext = e.target.innerText;
+            if (btntext === '×') btntext = '*';
+            if (btntext === '÷') btntext = '/';
+            screen.value += btntext;
+        });
+    }
+
+    // Fungsi menambah riwayat ke panel samping
+    function addToHistory(expression, result) {
+        const li = document.createElement('li');
+        li.innerHTML = `<div><small style="color:#888;">${expression}</small></div><b>${result}</b>`;
+        
+        // Jika history diklik, kembalikan 'expression' ke layar
+        li.addEventListener('click', () => {
+            screen.value = expression;
+        });
+
+        // Tambahkan ke paling atas
+        historyList.prepend(li);
+    }
+
+    // Fungsi Eksekusi Sama Dengan (=)
+    function calculateResult() {
+        if(screen.value === "") return;
+        try {
+            let expression = screen.value;
+            // Evaluasi matematika
+            let result = eval(screen.value);
+            
+            // Masukkan ke history
+            addToHistory(expression, result);
+            
+            // Tampilkan hasil
+            screen.value = result;
+        } catch (error) {
+            screen.value = "Error";
+            setTimeout(() => { screen.value = ""; }, 1500);
+        }
+    }
+
+    // Integrasi KEYBOARD LAPTOP
+    document.addEventListener('keydown', (event) => {
+        const key = event.key;
+        const allowedKeys = ['0','1','2','3','4','5','6','7','8','9','+','-','*','/','.','(',')','%'];
+        
+        // Jika fokus sedang di input teks nama, matikan keyboard kalkulator agar tidak tabrakan
+        if (document.activeElement.id === 'newUsername') return;
+
+        if (allowedKeys.includes(key)) {
+            screen.value += key;
+        } else if (key === 'Enter' || key === '=') {
+            event.preventDefault();
+            calculateResult();
+        } else if (key === 'Backspace') {
+            backspc();
+        } else if (key === 'Escape' || key === 'Delete') {
+            clearScreen();
+        }
+    });
+
+    // Fungsi Matematika Scientific
+    function calcSin() { screen.value = Math.sin(eval(screen.value) * Math.PI / 180).toFixed(4); }
+    function calcCos() { screen.value = Math.cos(eval(screen.value) * Math.PI / 180).toFixed(4); }
+    function calcTan() { screen.value = Math.tan(eval(screen.value) * Math.PI / 180).toFixed(4); }
+    function pow() { screen.value = Math.pow(eval(screen.value), 2); }
+    function calcSqrt() { screen.value = Math.sqrt(eval(screen.value)); }
+    function calcLog() { screen.value = Math.log10(eval(screen.value)).toFixed(4); }
+    function pi() { screen.value += Math.PI.toFixed(4); }
+    function e() { screen.value += Math.E.toFixed(4); }
+    function clearScreen() { screen.value = ''; }
+    function backspc() { screen.value = screen.value.substr(0, screen.value.length - 1); }
+    
+    function fact() {
+        let num = parseInt(eval(screen.value));
+        if (num < 0 || isNaN(num)) { screen.value = "Error"; return; }
+        let f = 1;
+        for (let i = 1; i <= num; i++) { f = f * i; }
+        screen.value = f;
+    }
+</script>
+{% endblock %}

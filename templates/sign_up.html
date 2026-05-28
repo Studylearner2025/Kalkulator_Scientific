@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    * {
+        font-family: 'Poppins', sans-serif;
+        box-sizing: border-box;
+    }
+
+    /* MENYEMBUNYIKAN NAV BAR DARI BASE.HTML */
+    nav, .navbar, header {
+        display: none !important;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        margin: 0;
+    }
+
+    .signup-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh; 
+        padding: 20px;
+    }
+
+    .signup-container {
+        width: 100%;
+        max-width: 420px;
+        background-color: #ffffff;
+        padding: 40px 35px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+
+    .signup-container h2 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 28px;
+        letter-spacing: -0.5px;
+    }
+
+    .info-text {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .input-group {
+        width: 100%;
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .input-field {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #334155;
+        outline: none;
+        background-color: #f8fafc;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .input-field:focus {
+        border-color: #4f46e5;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    /* KUSTOMISASI KHUSUS KOTAK INPUT OTP */
+    .otp-field {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #0f172a; /* Outline kotak biru tua */
+        border-radius: 8px;
+        font-size: 24px;
+        color: #4f46e5; /* Angka OTP warna biru */
+        background-color: #ffffff;
+        outline: none;
+        text-align: center;
+        letter-spacing: 8px;
+        font-weight: 700;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .otp-field:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background-color: #0f172a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-submit:hover {
+        background-color: #1e293b;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 10px -1px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    #msg {
+        margin-top: 25px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        line-height: 1.5;
+        padding: 0 5px;
+    }
+
+    .links-container {
+        margin-top: 25px;
+        font-size: 14px;
+        color: #64748b;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 20px;
+    }
+
+    .links-container a {
+        color: #4f46e5;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+
+    .links-container a:hover {
+        color: #3730a3;
+        text-decoration: underline;
+    }
+</style>
+
+<div class="signup-wrapper">
+    <div class="signup-container">
+        
+        <div id="stepData">
+            <h2>Pendaftaran Akun</h2>
+            <p class="info-text">Silakan lengkapi formulir di bawah ini untuk memulai pembuatan akun baru Anda.</p>
+            <form id="signupForm">
+                <div class="input-group">
+                    <label for="fullname">Username</label>
+                    <input type="text" id="fullname" class="input-field" placeholder="Masukkan username anda" required>
+                </div>
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="input-field" placeholder="emailanda@gmail.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="input-field" placeholder="••••••••" required>
+                </div>
+                <div class="input-group">
+                    <label for="confirmPassword">Konfirmasi Password</label>
+                    <input type="password" id="confirmPassword" class="input-field" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-submit">Daftar Sekarang</button>
+            </form>
+        </div>
+
+        <div id="stepOtp" style="display: none;">
+            <h2>Verifikasi Email</h2>
+            <p class="info-text">Kami telah mengirimkan kode verifikasi angka ke email Anda. Silakan masukkan kode tersebut di bawah ini:</p>
+            
+            <form id="otpForm">
+                <div class="input-group">
+                    <label for="otpCode" style="text-align: center; font-weight: 600;">Kode OTP</label>
+                    <input type="text" id="otpCode" class="otp-field" placeholder="6 Digit OTP" 
+                           required maxlength="6" inputmode="numeric" pattern="[0-9]*">
+                </div>
+                <button type="submit" class="btn-submit">Verifikasi & Buat Akun</button>
+            </form>
+
+            <div style="margin-top: 25px; font-size: 13px; color: #64748b;">
+                Belum menerima kode? 
+                <span id="countdownArea" style="color: #94a3b8;">Tunggu <b id="timer">01:00</b></span>
+                <a href="#" id="resendBtn" style="display: none; color: #4f46e5; text-decoration: none; font-weight: 600;">Kirim Ulang Kode</a>
+            </div>
+        </div>
+
+        <p id="msg"></p>
+
+        <div class="links-container">
+            <div>Sudah punya akun? <a href="{{ url_for('auth.login') }}">Log In</a></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const msg = document.getElementById('msg');
+    let tempUserData = {};
+    let countdownTimer;
+
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+        let timeLeft = 60;
+        const timerEl = document.getElementById('timer');
+        const countdownArea = document.getElementById('countdownArea');
+        const resendBtn = document.getElementById('resendBtn');
+
+        countdownArea.style.display = 'inline';
+        resendBtn.style.display = 'none';
+        timerEl.innerText = formatTime(timeLeft);
+
+        clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+            timeLeft--;
+            timerEl.innerText = formatTime(timeLeft);
+
+            if (timeLeft <= 0) {
+                clearInterval(countdownTimer);
+                countdownArea.style.display = 'none';
+                resendBtn.style.display = 'inline'; 
+            }
+        }, 1000);
+    }
+
+    // HANDLER STEP 1
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const signupBtn = e.target.querySelector('button[type="submit"]');
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        // VALIDASI 1: Memastikan kedua password sama
+        if (password !== confirmPassword) {
+            msg.innerText = "Password tidak cocok! Silakan periksa kembali kolom ulangi password Anda.";
+            msg.style.color = "#ef4444";
+            return;
+        }
+
+        // VALIDASI 2: Kompleksitas password
+        const passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;
+        if (!passwordRegex.test(password)) {
+            msg.innerText = "Format password salah! Harus minimal 8 karakter, mengandung huruf, angka, dan karakter spesial.";
+            msg.style.color = "#ef4444";
+            return;
+        }
+
+        tempUserData = {
+            fullname: document.getElementById('fullname').value,
+            email: document.getElementById('email').value,
+            password: password
+        };
+
+        msg.innerText = "Sedang mengirim kode verifikasi ke email Anda...";
+        msg.style.color = "#0f172a";
+        if (signupBtn) signupBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/signup', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(tempUserData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                msg.innerText = "";
+                document.getElementById('stepData').style.display = 'none';
+                document.getElementById('stepOtp').style.display = 'block';
+                startTimer(); 
+            } else {
+                msg.innerText = result.message;
+                msg.style.color = "#ef4444";
+                if (signupBtn) signupBtn.disabled = false;
+            }
+        } catch (error) {
+            msg.innerText = "Gagal mengirimkan email verifikasi. Silakan periksa kembali format email Anda atau coba lagi nanti.";
+            msg.style.color = "#ef4444";
+            if (signupBtn) signupBtn.disabled = false;
+        }
+    });
+
+    // HANDLER RESEND CODE
+    document.getElementById('resendBtn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        const resendBtn = e.target;
+        
+        msg.innerText = "Mengirim ulang kode OTP...";
+        msg.style.color = "#0f172a";
+        resendBtn.style.pointerEvents = 'none';
+        resendBtn.style.opacity = '0.5';
+
+        try {
+            const response = await fetch('/api/signup', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(tempUserData)
+            });
+
+            if (response.ok) {
+                msg.innerText = "Kode OTP baru telah berhasil dikirim!";
+                msg.style.color = "#10b981";
+                startTimer(); 
+            } else {
+                const result = await response.json();
+                msg.innerText = result.message;
+                msg.style.color = "#ef4444";
+            }
+        } catch (error) {
+            msg.innerText = "Gagal mengirim ulang kode. Silakan coba lagi.";
+            msg.style.color = "#ef4444";
+        } finally {
+            resendBtn.style.pointerEvents = 'auto';
+            resendBtn.style.opacity = '1';
+        }
+    });
+
+    // HANDLER STEP 2: VERIFIKASI OTP AKHIR
+    document.getElementById('otpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const verifyBtn = e.target.querySelector('button[type="submit"]');
+        
+        const finalData = {
+            otp: document.getElementById('otpCode').value
+        };
+
+        msg.innerText = "Memverifikasi kode OTP...";
+        msg.style.color = "#0f172a";
+        if (verifyBtn) verifyBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/verify-signup', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(finalData)
+            });
+
+            const result = await response.json();
+            msg.innerText = result.message;
+
+            if (response.ok) {
+                msg.style.color = "#10b981";
+                clearInterval(countdownTimer);
+                setTimeout(() => window.location.href = "/dashboard", 2000);
+            } else {
+                msg.style.color = "#ef4444";
+                if (verifyBtn) verifyBtn.disabled = false;
+            }
+        } catch (error) {
+            msg.innerText = "Terjadi kesalahan server saat verifikasi.";
+            msg.style.color = "#ef4444";
+            if (verifyBtn) verifyBtn.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

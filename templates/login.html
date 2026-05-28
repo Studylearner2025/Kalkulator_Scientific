@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght=300;400;500;600;700&display=swap');
+
+    * {
+        font-family: 'Poppins', sans-serif;
+        box-sizing: border-box;
+    }
+
+    /* Menyembunyikan Nav Bar di Halaman Login */
+    nav, .navbar, header {
+        display: none !important;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        margin: 0;
+    }
+
+    .login-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh; 
+        padding: 20px;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 420px;
+        background-color: #ffffff;
+        padding: 40px 35px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+
+    .login-container h2 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 28px;
+        letter-spacing: -0.5px;
+    }
+
+    .login-subtitle {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .input-group {
+        width: 100%;
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .input-field {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #334155;
+        outline: none;
+        background-color: #f8fafc;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .input-field:focus {
+        border-color: #4f46e5;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    .captcha-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    #captchaCanvas {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    #captchaCanvas:hover {
+        opacity: 0.9;
+    }
+
+    .btn-refresh {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 18px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background-color: #0f172a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-submit:hover:not(:disabled) {
+        background-color: #1e293b;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 10px -1px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-submit:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-submit:disabled {
+        background-color: #94a3b8;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    #msg {
+        margin-top: 25px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        line-height: 1.5;
+        padding: 0 5px;
+    }
+
+    .links-container {
+        margin-top: 25px;
+        font-size: 14px;
+        color: #64748b;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 20px;
+    }
+
+    .links-container a {
+        color: #4f46e5;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+
+    .links-container a:hover {
+        color: #3730a3;
+        text-decoration: underline;
+    }
+
+    .forgot_password-link {
+        display: inline-block;
+        margin-top: 12px;
+        color: #64748b !important;
+        font-size: 13px;
+    }
+
+    .forgot_password-link:hover {
+        color: #334155 !important;
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-container">
+        <h2>Selamat Datang Di Website Kalkulator Scientific</h2>
+        <p class="login-subtitle">Silakan masuk untuk mengakses akun Anda</p>
+        
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" class="input-field" placeholder="emailanda@gmail.com" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Kata Sandi</label>
+                <input type="password" id="password" class="input-field" placeholder="••••••••" required>
+            </div>
+
+            <div class="input-group">
+                <label for="captchaInput">Verifikasi Keamanan</label>
+                <div class="captcha-container">
+                    <canvas id="captchaCanvas" width="140" height="45" title="Klik gambar untuk ganti kode"></canvas>
+                    <button type="button" id="refreshCaptcha" class="btn-refresh" title="Ganti Kode">🔄</button>
+                </div>
+                <input type="text" id="captchaInput" class="input-field" placeholder="Masukkan kode captcha di atas" required autocomplete="off" autocorrect="off" autocapitalize="off">
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-submit">Masuk</button>
+        </form>
+
+        <p id="msg"></p>
+
+        <div class="links-container">
+            <div>Belum punya akun? <a href="{{ url_for('auth.signup_page') }}">Daftar Sekarang</a></div>
+            <a href="{{ url_for('auth.forgot_password') }}" class="forgot_password-link">Lupa Password?</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentCaptchaCode = "";
+
+    function generateCaptcha() {
+        const canvas = document.getElementById('captchaCanvas');
+        if (!canvas) return;
+        
+        const ctx = canvas.getContext('2d');
+        const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; 
+        
+        currentCaptchaCode = "";
+        for (let i = 0; i < 5; i++) {
+            currentCaptchaCode += characters.charAt(Math.floor(Math.random() * characters.length));
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < 4; i++) {
+            ctx.strokeStyle = `rgba(${Math.random()*150}, ${Math.random()*150}, ${Math.random()*150}, 0.3)`;
+            ctx.beginPath();
+            ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+            ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+            ctx.stroke();
+        }
+
+        ctx.font = "bold 24px 'Poppins'";
+        for (let i = 0; i < currentCaptchaCode.length; i++) {
+            ctx.fillStyle = `rgb(${Math.random()*80}, ${Math.random()*80}, ${Math.random()*80})`;
+            ctx.save();
+            ctx.translate(20 + i * 22, 32 + (Math.random() * 8 - 4));
+            ctx.rotate((Math.random() * 16 - 8) * Math.PI / 180);
+            ctx.fillText(currentCaptchaCode[i], 0, 0);
+            ctx.restore();
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', generateCaptcha);
+    document.getElementById('refreshCaptcha').addEventListener('click', generateCaptcha);
+    document.getElementById('captchaCanvas').addEventListener('click', generateCaptcha);
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const msg = document.getElementById('msg');
+        const submitBtn = document.getElementById('submitBtn');
+        const userCaptchaInput = document.getElementById('captchaInput').value;
+
+        msg.innerText = "";
+
+        if (userCaptchaInput.toLowerCase() !== currentCaptchaCode.toLowerCase()) {
+            msg.innerText = "Kode CAPTCHA salah! Silakan coba lagi.";
+            msg.style.color = "#ef4444";
+            generateCaptcha(); 
+            document.getElementById('captchaInput').value = ""; 
+            return;
+        }
+
+        const data = {
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+        };
+
+        try {
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Memproses...";
+
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+
+            let result = {};
+            const contentType = response.headers.get("content-type");
+            if (contentType && contentType.includes("application/json")) {
+                result = await response.json();
+            }
+
+            if (response.ok) {
+                msg.innerText = "Login berhasil! Mengalihkan...";
+                msg.style.color = "#10b981";
+                window.location.replace('/dashboard');
+            } else {
+                msg.innerText = result.message || "Email atau password salah.";
+                msg.style.color = "#ef4444";
+                generateCaptcha(); 
+                document.getElementById('captchaInput').value = "";
+                
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Masuk";
+            }
+        } catch (error) {
+            msg.innerText = "Terjadi kesalahan jaringan atau server tidak merespon.";
+            msg.style.color = "#ef4444";
+            
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Masuk";
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Email</title>
+    
+    <style>
+        /* Menggunakan font yang bersih mirip di gambar */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9; /* Warna latar belakang soft */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Container kotak utama berwarna putih */
+        .verification-box {
+            background: #ffffff;
+            padding: 50px 40px; /* Padding lebih luas agar lapang */
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Shadow halus */
+            width: 100%;
+            max-width: 420px; /* Lebar maksimal kotak */
+            box-sizing: border-box;
+            text-align: center; /* Meratakan semua teks di tengah */
+        }
+
+        /* Judul utama "Verifikasi Email" */
+        .verification-box h2 {
+            margin: 0 0 25px 0;
+            color: #333333;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        /* Teks deskripsi di bawah judul */
+        .subtext {
+            font-size: 15px;
+            color: #666666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            padding: 0 10px; /* Memberi napas di sisi kanan kiri */
+        }
+
+        /* Styling input group */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        /* Styling kotak input OTP agar sama dengan gambar */
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 20px; /* Ukuran font OTP lebih besar */
+            color: #333333;
+            box-sizing: border-box;
+            text-align: center; /* Teks OTP di tengah */
+            letter-spacing: 5px; /* Memberi jarak antar karakter OTP */
+            transition: border-color 0.3s;
+        }
+
+        /* Warna border saat input diklik */
+        .input-group input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        /* Styling placeholder agar berwarna abu muda dan kapital */
+        .input-group input::placeholder {
+            color: #aaaaaa;
+            font-size: 18px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Styling tombol "Verifikasi & Buat Akun" sesuai gambar */
+        .btn-verify {
+            width: 100%;
+            padding: 15px;
+            background: #333333; /* Warna gelap sesuai gambar */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 25px;
+        }
+
+        /* Efek hover tombol */
+        .btn-verify:hover {
+            background: #555555;
+        }
+
+        /* Box untuk pesan error berwarna merah */
+        .alert-message {
+            font-size: 14px;
+            color: #e74c3c; /* Warna merah error */
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: none; /* Sembunyi secara default */
+        }
+
+        /* Bagian footer link bawah */
+        .login-footer {
+            font-size: 14px;
+            color: #666666;
+        }
+
+        .login-footer p {
+            margin: 10px 0;
+        }
+
+        /* Styling link biru */
+        .login-footer a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Menambahkan class khusus untuk error di JS nanti */
+        .error {
+            color: #e74c3c;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="verification-box">
+        <h2>Verifikasi Email</h2>
+        <p class="subtext">Kami telah mengirimkan kode verifikasi angka ke email Anda. Silakan masukkan kode tersebut di bawah ini:</p>
+        
+        <div id="message-box" class="alert-message"></div>
+
+        <form id="verifyForm" onsubmit="submitOTP(event)">
+            <div class="input-group">
+                <input type="text" id="otp" name="otp" placeholder="Kode OTP" required autocomplete="off" maxlength="6">
+            </div>
+            
+            <button type="submit" class="btn-verify">Verifikasi & Buat Akun</button>
+        </form>
+
+        <div class="login-footer">
+            <p>Belum menerima kode? <a href="#" id="resendBtn" onclick="resendOTP(event)">Kirim Ulang Kode</a></p>
+            
+            <p style="margin-top: 20px;">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Log In</a></p>
+        </div>
+    </div>
+
+    <script>
+    // 1. Fungsi untuk Verifikasi OTP yang diinput User
+    function submitOTP(event) {
+        event.preventDefault();
+        
+        const otpInput = document.getElementById('otp').value;
+        const messageBox = document.getElementById('message-box');
+
+        fetch('/verify', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ otp: otpInput })
+        })
+        .then(response => response.json())
+        .then(data => {
+            messageBox.style.display = 'block';
+            
+            if (data.redirect) {
+                // Jika sukses, ubah warna jadi hijau dan arahkan
+                messageBox.style.color = '#2ecc71';
+                messageBox.innerText = "Verifikasi berhasil! Mengalihkan...";
+                setTimeout(() => {
+                    window.location.href = data.redirect;
+                }, 1000);
+            } else {
+                // Jika gagal (seperti gambar), pastikan class error merah aktif
+                messageBox.className = 'alert-message error';
+                messageBox.innerText = data.message;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan koneksi sistem.');
+        });
+    }
+
+    // 2. Fungsi untuk Kirim Ulang OTP (Resend OTP)
+    function resendOTP(event) {
+        event.preventDefault();
+        
+        const messageBox = document.getElementById('message-box');
+        const resendBtn = document.getElementById('resendBtn');
+        
+        // Beri efek loading pada link
+        resendBtn.innerText = 'Mengirim...';
+        resendBtn.style.pointerEvents = 'none';
+
+        fetch('/api/resend-otp', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            messageBox.style.display = 'block';
+            
+            if (data.message.includes('berhasil')) {
+                messageBox.className = 'alert-message'; // Reset ke default soft
+                messageBox.style.color = '#2ecc71'; // Warna hijau
+            } else {
+                messageBox.className = 'alert-message error'; // Warna merah
+            }
+            
+            messageBox.innerText = data.message;
+            
+            // Kembalikan teks tombol setelah selesai
+            resendBtn.innerText = 'Kirim Ulang Kode';
+            resendBtn.style.pointerEvents = 'auto';
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            resendBtn.innerText = 'Kirim Ulang Kode';
+            resendBtn.style.pointerEvents = 'auto';
+            alert('Gagal menghubungi server.');
+        });
+    }
+    </script>
+</body>
+</html>
